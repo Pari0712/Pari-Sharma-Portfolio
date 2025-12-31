@@ -1,0 +1,844 @@
+:root {
+  --bg-color: #EBD9C7;
+  --text-color: #5C0537;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  overflow-x: hidden;
+  min-height: 100vh; /* changed from height: 200vh */
+}
+
+.texture-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-image: url('assets/texture.png');
+  background-size: cover;
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fake-scroll-container {
+  position: relative;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  z-index: 1; /* added to ensure it sits above the background */
+}
+
+/* ===============================
+   Floating Navigation
+   =============================== */
+
+.floating-nav {
+  position: fixed;
+  top: 2.2rem;
+  right: 3.2rem;
+  display: flex;
+  gap: 2.2rem;
+  z-index: 60;
+
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-12px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.floating-nav.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.floating-nav a {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  color: #5C0537;
+  position: relative;
+  padding-bottom: 4px;
+}
+
+/* Underline animation */
+.floating-nav a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 0%;
+  background: #5C0537;
+  transition: width 0.3s ease;
+}
+
+.floating-nav a:hover::after {
+  width: 100%;
+}
+
+
+.hero {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 100vw;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 10; /* increased to ensure it's above all scroll content */
+  transition: all 1s ease;
+}
+
+.hero.absolute {
+  position: absolute;
+}
+
+.hero-text {
+  text-align: center;
+  transition: all 1s ease;
+  opacity: 0;
+  transform: translateY(-60px);
+}
+
+.hero.loaded .hero-text {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero.activated .hero-text {
+  transform: translate(-0.5vw, -30vh);
+  text-align: left;
+  align-self: flex-start;
+}
+
+.hero-text h1 {
+  font-size: 4rem;
+  font-weight: 700;
+}
+
+.hero-text h2 {
+  font-size: 1.6rem;
+  font-weight: 400;
+  margin-top: 0.8rem;
+}
+
+.reveal {
+  position: absolute;
+  bottom: 5%;
+  opacity: 0;
+  transform: translateY(60px);
+  display: flex;
+  gap: 4rem; /* wider spacing between image and cards */
+  align-items: flex-end;
+  justify-content: center;
+  transition: all 1.2s ease;
+  width: 100%;
+  z-index: 9;
+  padding: 2rem 4rem;
+  flex-wrap: nowrap; /* allows stacking on small screens */
+}
+
+.left-text {
+  flex: 1;
+  
+  display: flex;
+  justify-content: center;
+  padding-left: 3rem;
+}
+
+.graphic-image {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.graphic-image img {
+  width: 420px;
+  max-width: 90%;
+  border-radius: 12px;
+}
+
+.hero.activated .reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+
+
+
+
+
+
+.hero-spacer {
+  height: 2vh; /* matches .hero height */
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  padding: 2rem;
+}
+
+.page-content {
+  position: relative;
+  z-index: 1;
+}
+
+
+body.scroll-locked {
+  overflow: hidden;
+}
+
+
+
+.about-cards {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 60px;
+  padding: 2rem;
+  min-height: 420px;
+}
+
+.card-fan {
+  position: relative;
+  height: 360px;
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+/* ===============================
+   INDIVIDUAL CARD
+=============================== */
+
+.info-card {
+  position: absolute;
+  bottom: 0;
+
+  width: 260px;
+  height: 320px;
+
+  background: #a56d78;
+  border-radius: 1rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+
+  padding: 1.2rem;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.55rem;
+
+  text-align: center;
+  color: #e0c7d4;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  /* FAN MATH — CENTERED FOR 5 CARDS */
+  transform-origin: bottom center;
+  transform:
+    rotate(calc((var(--i) - 3) * 8deg))
+    translateX(calc((var(--i) - 3) * 80px));
+
+  transition:
+    transform 0.4s ease,
+    opacity 0.3s ease;
+
+  opacity: 0;
+  z-index: var(--i);
+}
+
+/* ===============================
+   CARD CONTENT
+=============================== */
+
+.card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f2dfe8;
+}
+
+.card-icon {
+  width: 42px;
+  height: 42px;
+  margin: 0.4rem auto 0.3rem;
+  opacity: 0.9;
+}
+
+.card-summary {
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+/* Hidden expanded text */
+.card-expanded {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transition: opacity 0.35s ease, max-height 0.35s ease;
+}
+
+/* ===============================
+   ACTIVE CARD STATE
+=============================== */
+
+.info-card.active {
+  transform:
+    scale(1.15)
+    translateY(-40px)
+    rotate(0deg);
+  z-index: 20;
+}
+
+.info-card.active .card-expanded {
+  opacity: 0.95;
+  max-height: 160px;
+}
+
+/* Dim other cards when one is active */
+.card-fan.has-active .info-card:not(.active) {
+  opacity: 0.45;
+}
+
+/* ===============================
+   REVEAL ANIMATION
+=============================== */
+
+.card-fan.reveal-active .info-card {
+  animation: slideIn 0.5s ease forwards;
+  animation-delay: calc(var(--i) * 0.15s);
+}
+
+@keyframes slideIn {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ===============================
+   MOBILE REFINEMENT
+=============================== */
+/* --- Mobile friendly cards --- */
+@media (max-width: 768px) {
+  .reveal {
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    justify-content: center;
+    bottom: 10%;
+  }
+
+  .hero-text h1 {
+    font-size: 2.5rem;
+  }
+
+  .hero-text h2 {
+    font-size: 1.2rem;
+  }
+
+  .hero-text {
+    margin-bottom: 5rem;
+    max-width: 90vw;
+    z-index: 20;
+  }
+
+  .left-text {
+    order: 2;
+    padding: 0;
+    text-align: center;
+    width: 100%;
+  }
+
+  .graphic-image {
+    order: 1;
+    justify-content: center;
+  }
+
+  .graphic-image img {
+    width: 90%;
+  }
+
+  .about-cards {
+    margin-top: 0;
+    padding-top: 1rem;
+    flex-direction: column;
+    align-items: center;
+    min-height: 0;
+    max-height: 300px;
+  }
+
+  .card-fan {
+    flex-direction: row; /* ✅ KEEP horizontal layout */
+    justify-content: center;
+    align-items: flex-end;
+    height: 300px; /* slightly smaller */
+    gap: 10px; /* tighter gap on small screens */
+    padding-left: 0; /* remove left push */
+    padding-top: 1rem;
+  }
+
+  .info-card {
+    position: absolute; /* ✅ keep it absolutely positioned */
+    bottom: 0;
+    transform: rotate(calc((var(--i) - 3) * 6deg)) translateX(calc((var(--i) - 3) * 45px)); /* smaller fan spread */
+    width: 200px;
+    height: 250px;
+    font-size: 0.9rem;
+    opacity: 0; /* keep animation logic */
+  }
+
+  .info-card.active {
+    transform: scale(1.2) translateY(-30px) rotate(0deg);
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.workflow {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 100px;
+  padding: 120px 20px;
+  overflow: visible;
+  min-height: 1200px;
+}
+
+
+
+
+
+
+
+.workflow-heading {
+  font-size: 4rem;
+  font-weight: 700;
+  text-align: center;
+
+  opacity: 0;
+  transform: translateY(50px);
+  transition: all 0.8s ease-out;
+  color: #5C0537;
+}
+
+.workflow-heading.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.workflow-step {
+  position: relative;
+  width: 90%;
+  max-width: 600px;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.6s ease-out;
+  line-height: 1.4;
+  z-index: 1;
+
+  padding: 1rem 1.5rem;
+
+}
+
+.workflow-step.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.workflow-step.left {
+  align-self: flex-start;
+  text-align: left;
+  margin-left: 3rem;
+}
+
+.workflow-step.right {
+  align-self: flex-end;
+  text-align: right;
+  margin-right: 3rem;
+}
+
+.step-title {
+  font-size: 1.8rem;
+  font-weight: 650;
+  margin-bottom: 0.4rem;
+  color: #5C0537;
+}
+
+.step-title img{
+  width: 50px;
+}
+
+.step-desc {
+  font-size: 1.2rem;
+  font-weight: 450;
+  color: #3f2d2d;
+  line-height: 1.6;
+  opacity: 0.85;
+}
+
+.workflow-arrows {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Optional: Mobile responsive tweak */
+@media (max-width: 768px) {
+  .workflow-heading {
+    font-size: 2.5rem;
+    
+  }
+
+  .workflow-step {
+    margin: 0 auto;
+    text-align: center;
+    padding: 1.2rem;
+  }
+
+  .workflow-step.left,
+  .workflow-step.right {
+    margin: 0 auto;
+    align-self: center;
+    text-align: center;
+  }
+
+  .step-title {
+    font-size: 1.4rem;
+  }
+
+  .step-title img{
+    display: flex;
+    margin-left: 40%;
+  }
+
+  .step-desc {
+    font-size: 1rem;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.toolkit {
+  padding: 50px 20px;
+  text-align: center;
+
+  color: #5C0537;
+}
+
+.toolkit-heading {
+  font-size: 3rem;
+  margin-bottom: 60px;
+  font-weight: 700;
+}
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* mobile default */
+  gap: 40px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.skill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.skill img {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 10px;
+}
+
+.skill p {
+  font-size: 1rem;
+  font-weight: 500;
+  font-style: italic;
+  color: #9b1f37;
+}
+
+/* Tablet & Desktop: 6 columns */
+@media (min-width: 768px) {
+  .skills-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+
+
+
+
+/* Section */
+.projects.hero-style {
+  padding: 100px 0;
+  color: #5C0537;
+  text-align: center;
+}
+
+.experience-heading{
+  font-size: 3rem;
+  margin-bottom: 60px;
+  font-weight: 700;
+}
+
+/* Hero tiles */
+.project-hero {
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  height: 420px;
+  margin: 60px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+
+.project-hero .overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(92, 5, 55, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.project-content {
+  position: relative;
+  z-index: 2;
+  color: #fff;
+  max-width: 700px;
+  padding: 0 20px;
+}
+
+.project-content h3 {
+  font-size: 2rem;
+  margin-bottom: .6rem;
+}
+
+.project-content p {
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Buttons */
+.btn.explore {
+  background: linear-gradient(135deg, #e37ba3, #5C0537);
+  color: #fff;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 50px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn.explore:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(92,5,55,0.4);
+}
+
+/* Modal styling */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal.show { display: flex; animation: fadeIn 0.4s ease; }
+
+@keyframes fadeIn {
+  from {opacity:0; transform: scale(0.95);}
+  to {opacity:1; transform: scale(1);}
+}
+
+/* Glass card */
+.modal-content.glass {
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(12px);
+  border-radius: 20px;
+  padding: 2.5rem 2rem;
+  color: #3f2d2d;
+  width: 90%;
+  max-width: 700px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+  position: relative;
+  text-align: left;
+  animation: slideUp 0.4s ease;
+}
+
+@keyframes slideUp {
+  from {transform: translateY(20px); opacity: 0;}
+  to {transform: translateY(0); opacity: 1;}
+}
+
+.modal-content h3 {
+  font-size: 1.8rem;
+  margin-bottom: 0.25rem;
+}
+
+.modal-content .subtitle {
+  font-size: 1.1rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  color: #5C0537;
+}
+
+.modal-content p {
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.tech-stack {
+  margin-bottom: 1.5rem;
+}
+
+.tech-stack span {
+  display: inline-block;
+  margin: 4px 6px 0 0;
+  background: #f3eae1;
+  color: #5C0537;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Modal Buttons */
+.btn.gradient {
+  background: linear-gradient(135deg, #e37ba3, #5C0537);
+  color: #fff;
+  border: none;
+  padding: 0.6rem 1.6rem;
+  border-radius: 40px;
+  font-weight: 600;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.btn.gradient:hover {
+  box-shadow: 0 0 15px rgba(92,5,55,0.5);
+  transform: translateY(-2px);
+}
+
+.btn.outline {
+  border: 2px solid #5C0537;
+  color: #5C0537;
+  background: transparent;
+  padding: 0.6rem 1.6rem;
+  border-radius: 40px;
+  font-weight: 600;
+  margin-left: 10px;
+  transition: all 0.25s ease;
+}
+
+.btn.outline:hover {
+  background: #5C0537;
+  color: #fff;
+}
+
+/* Close icon */
+.close {
+  position: absolute;
+  right: 20px;
+  top: 16px;
+  font-size: 1.8rem;
+  color: #5C0537;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.close:hover {
+  transform: rotate(90deg);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .project-hero {
+    height: 480px; /* 👈 key change */
+    margin: 40px 0;
+    border-radius: 16px;
+  }
+}
+
+.project-summary {
+  font-size: 0.95rem;
+  font-weight: 500;
+  opacity: 0.9;
+  line-height: 1.4;
+  margin-bottom: 1.2rem;
+}
