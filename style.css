@@ -423,6 +423,27 @@ body.scroll-locked {
 }
 
 
+@media (max-width: 768px) {
+  .floating-nav {
+    right: 1rem;              /* pull nav inward */
+    gap: 1.2rem;              /* tighter spacing */
+  }
+
+  .floating-nav a {
+    font-size: 0.85rem;       /* slightly smaller text */
+    white-space: nowrap;      /* prevent word breaking */
+  }
+}
+
+@media (max-width: 768px) {
+  .card-expanded {
+    display: none;
+  }
+
+  .info-card.active {
+    transform: scale(1.05) translateY(-15px);
+  }
+}
 
 
 
